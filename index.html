@@ -58,7 +58,7 @@
     test: 'AKfycbwv-70XLnPWSOFKcKKAcAIo9ecYidsAamsu1uXee2MTRzMIsDN0fGn68EcYABtyLoGF'
   };
   var q = new URLSearchParams(location.search);
-  var which = q.get('app') === 'test' ? 'test' : 'live';
+  var which = /^(test|old)$/.test(q.get('app') || '') ? 'test' : 'live';
   var group = (q.get('group') || '').trim(), me = (q.get('me') || '').trim();
 
   // Backup for phones whose home screen icon drops the end of the link: remember the last link opened on this phone.
@@ -78,6 +78,13 @@
   var wait = document.getElementById('wait'), frame = document.getElementById('app');
   if (!/^[\w-]{1,60}$/.test(group)) {
     document.getElementById('msg').textContent = 'Please open the link your host texted you.';
+    return;
+  }
+  // Since Dec 24, 2026 the guest app runs on Cloudflare: the link moves on to it, with the same group and name.
+  // Add app=old to the link to open the earlier Google copy in the frame below. To go back, set NEW_APP to ''.
+  var NEW_APP = 'https://lrr-guest.dannyadkins4.workers.dev/';
+  if (NEW_APP && which === 'live') {
+    location.replace(NEW_APP + '?group=' + encodeURIComponent(group) + (me ? '&me=' + encodeURIComponent(me.slice(0, 80)) : ''));
     return;
   }
   frame.addEventListener('load', function () { frame.className = 'ready'; wait.className = 'gone'; });
